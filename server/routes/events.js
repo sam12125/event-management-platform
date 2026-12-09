@@ -21,6 +21,7 @@ import {
   listParticipants,
   exportParticipants,
 } from "../controllers/registrationController.js";
+import { updatePage, uploadPageImage } from "../controllers/pageController.js";
 
 const router = Router();
 router.use(requireAuth);
@@ -39,6 +40,9 @@ router.put("/:id/tickets", updateTickets);
 router.put("/:id/form", updateForm);
 router.put("/:id/status", updateStatus);
 router.post("/:id/cancel", cancelEvent);
+
+router.put("/:id/page", updatePage);
+router.post("/:id/page-image", upload.single("image"), uploadPageImage);
 
 router.get("/:id/stats", eventStats);
 router.get("/:id/registrations", listParticipants);

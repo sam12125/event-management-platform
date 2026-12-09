@@ -12,6 +12,7 @@ const sectionSchema = new mongoose.Schema({
 });
 
 const fieldSchema = new mongoose.Schema({
+  key: { type: String, enum: ["email", "phone", "year"] },
   label: { type: String, required: true },
   type: {
     type: String,
@@ -51,9 +52,15 @@ const eventSchema = new mongoose.Schema(
     totalRegistered: { type: Number, default: 0 },
     theme: {
       primaryColor: { type: String, default: "#4f46e5" },
+      backgroundColor: { type: String, default: "#f9fafb" },
       font: { type: String, default: "Inter" },
     },
-    sections: [sectionSchema],     // array order = display order
+    page: {
+      heading: String,
+      tagline: String,
+      highlights: [String],
+    },
+    sections: [sectionSchema], // array order = display order
     formFields: [fieldSchema],
     tickets: [ticketSchema],
   },

@@ -2,11 +2,13 @@ import { customAlphabet } from "nanoid";
 import Event from "../models/Event.js";
 import Registration from "../models/Registration.js";
 import { validateAnswer } from "../utils/fieldRules.js";
+import { sendConfirmation } from "../utils/sendEmail.js";
 
 const makeRegId = customAlphabet("ABCDEFGHJKLMNPQRSTUVWXYZ23456789", 8);
 
-// open | closed | not_started | ended | full
+// open | closed | cancelled | not_started | ended | full
 function registrationState(e, now = new Date()) {
+  if (e.status === "cancelled") return "cancelled";
   if (e.status === "closed") return "closed";
   if (e.registrationStart && now < new Date(e.registrationStart)) return "not_started";
   if (e.registrationEnd && now > new Date(e.registrationEnd)) return "ended";
@@ -16,6 +18,7 @@ function registrationState(e, now = new Date()) {
 }
 
 const BLOCKED_MESSAGE = {
+  cancelled: "This event has been cancelled",
   closed: "Registrations are closed for this event",
   not_started: "Registration has not started yet",
   ended: "The registration period has ended",
@@ -41,7 +44,10 @@ function toPublic(e) {
     registrationStart: e.registrationStart,
     registrationEnd: e.registrationEnd,
     theme: e.theme,
-    sections: (e.sections || []).filter((s) => s.enabled),
+    page: e.page,
+    sections: (e.sections || [])
+      .filter((s) => s.enabled)
+      .map((s) => ({ _id: s._id, type: s.type, title: s.title, content: s.content })),
     formFields: e.formFields.map((f) => ({
       _id: f._id, key: f.key, label: f.label, type: f.type, required: f.required, options: f.options,
     })),
@@ -56,7 +62,7 @@ function toPublic(e) {
 }
 
 const findLive = (slug) =>
-  Event.findOne({ slug, status: { $in: ["published", "closed"] } }).lean();
+  Event.findOne({ slug, status: { $in: ["published", "closed", "cancelled"] } }).lean();
 
 export async function getPublicEvent(req, res) {
   const event = await findLive(req.params.slug);
@@ -129,6 +135,16 @@ export async function register(req, res) {
       phone,
       answers: saved.map(({ fieldId, label, value }) => ({ fieldId, label, value })),
     });
+
+    // confirmation email: never blocks or breaks the registration
+    sendConfirmation(event, reg)
+      .then(() => Registration.updateOne({ _id: reg._id }, { emailStatus: "sent" }))
+      .catch((err) => {
+        console.error("Confirmation email failed:", err.message);
+        return Registration.updateOne({ _id: reg._id }, { emailStatus: "failed" });
+      })
+      .catch(() => {});
+
     res.status(201).json({
       registrationId: reg.registrationId,
       eventName: event.name,

@@ -6,11 +6,9 @@ const registrationSchema = new mongoose.Schema(
     eventId: { type: mongoose.Schema.Types.ObjectId, ref: "Event", required: true },
     ticketId: { type: mongoose.Schema.Types.ObjectId, required: true },
     ticketName: String,
-    // denormalised for search and CSV
     name: String,
     email: { type: String, lowercase: true, trim: true },
     phone: String,
-    // snapshot of every submitted field (label kept, so renaming a field later is safe)
     answers: [
       {
         _id: false,
@@ -19,11 +17,12 @@ const registrationSchema = new mongoose.Schema(
         value: mongoose.Schema.Types.Mixed,
       },
     ],
+    emailStatus: { type: String, enum: ["pending", "sent", "failed"], default: "pending" },
   },
   { timestamps: true }
 );
 
 registrationSchema.index({ eventId: 1, createdAt: -1 });
-registrationSchema.index({ eventId: 1, email: 1 }, { unique: true }); // one registration per email per event
+registrationSchema.index({ eventId: 1, email: 1 }, { unique: true });
 
 export default mongoose.model("Registration", registrationSchema);
