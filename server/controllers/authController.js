@@ -1,3 +1,4 @@
+import fs from "fs";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import { z } from "zod";
@@ -27,19 +28,30 @@ const sign = (id) =>
   jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn: "7d" });
 
 export async function signup(req, res) {
+  // remove the uploaded logo again if signup is rejected
+  const discard = () => req.file && fs.unlink(req.file.path, () => {});
+
   const parsed = signupSchema.safeParse(req.body);
-  if (!parsed.success)
+  if (!parsed.success) {
+    discard();
     return res.status(400).json({ message: parsed.error.issues[0].message });
+  }
 
   const { password, ...rest } = parsed.data;
-  if (await Organization.findOne({ email: rest.email.toLowerCase() }))
+  if (await Organization.findOne({ email: rest.email.toLowerCase() })) {
+    discard();
     return res.status(409).json({ message: "Email already registered" });
+  }
 
   const passwordHash = await bcrypt.hash(password, 10);
-  const org = await Organization.create({ ...rest, passwordHash });
+  const org = await Organization.create({
+    ...rest,
+    passwordHash,
+    ...(req.file ? { logo: `/uploads/${req.file.filename}` } : {}),
+  });
 
   res.cookie("token", sign(org._id), cookieOptions);
-  res.status(201).json({ id: org._id, name: org.name, email: org.email });
+  res.status(201).json({ id: org._id, name: org.name, email: org.email, logo: org.logo });
 }
 
 export async function login(req, res) {

@@ -5,16 +5,27 @@ import {
   createEvent,
   listEvents,
   getEvent,
-  updateEvent,
-  deleteEvent,
   uploadMedia,
   updateTickets,
   updateForm,
   updateStatus,
 } from "../controllers/eventController.js";
+import {
+  updateEvent,
+  cancelEvent,
+  deleteEvent,
+} from "../controllers/eventActionsController.js";
+import {
+  recentRegistrations,
+  eventStats,
+  listParticipants,
+  exportParticipants,
+} from "../controllers/registrationController.js";
 
 const router = Router();
 router.use(requireAuth);
+
+router.get("/registrations/recent", recentRegistrations);
 
 router.route("/").get(listEvents).post(createEvent);
 router.route("/:id").get(getEvent).put(updateEvent).delete(deleteEvent);
@@ -27,5 +38,10 @@ router.post(
 router.put("/:id/tickets", updateTickets);
 router.put("/:id/form", updateForm);
 router.put("/:id/status", updateStatus);
+router.post("/:id/cancel", cancelEvent);
+
+router.get("/:id/stats", eventStats);
+router.get("/:id/registrations", listParticipants);
+router.get("/:id/registrations/export", exportParticipants);
 
 export default router;

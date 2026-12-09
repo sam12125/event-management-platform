@@ -44,7 +44,7 @@ const eventSchema = new mongoose.Schema(
     contact: String,
     banner: String,
     logo: String,
-    status: { type: String, enum: ["draft", "published", "closed"], default: "draft" },
+    status: { type: String, enum: ["draft", "published", "closed", "cancelled"], default: "draft" },
     registrationStart: Date,
     registrationEnd: Date,
     maxRegistrations: Number,

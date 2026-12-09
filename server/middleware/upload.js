@@ -11,10 +11,12 @@ const storage = multer.diskStorage({
     cb(null, `${Date.now()}-${nanoid(6)}${path.extname(file.originalname).toLowerCase()}`),
 });
 
-const fileFilter = (req, file, cb) =>
-  /^image\/(png|jpe?g|webp|gif)$/.test(file.mimetype)
-    ? cb(null, true)
-    : cb(new Error("Only image files are allowed"));
+const fileFilter = (req, file, cb) => {
+  if (/^image\/(png|jpe?g|webp|gif)$/.test(file.mimetype)) return cb(null, true);
+  const err = new Error("Only image files are allowed");
+  err.status = 400;
+  cb(err);
+};
 
 export default multer({
   storage,
