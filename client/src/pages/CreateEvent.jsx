@@ -149,17 +149,36 @@ export default function CreateEvent() {
           </>
         )}
 
-        <div className="flex justify-between pt-2">
-          <button type="button" onClick={() => setStep(step - 1)} disabled={step === 0}
-            className="border px-4 py-2 rounded disabled:opacity-40">Back</button>
-          {step < last ? (
-            <button type="button" onClick={next} className="bg-indigo-600 text-white px-4 py-2 rounded hover:bg-indigo-700">Next</button>
-          ) : (
-            <button disabled={submitting} className="bg-indigo-600 text-white px-4 py-2 rounded hover:bg-indigo-700 disabled:opacity-60">
-              {submitting ? "Creating..." : "Create event"}
-            </button>
-          )}
-        </div>
+      <div className="flex justify-between pt-2">
+  <button
+    type="button"
+    onClick={() => setStep(step - 1)}
+    disabled={step === 0}
+    className="border px-4 py-2 rounded disabled:opacity-40"
+  >
+    Back
+  </button>
+
+  {step < last ? (
+    <button
+      key="next"
+      type="button"
+      onClick={next}
+      className="bg-indigo-600 text-white px-4 py-2 rounded hover:bg-indigo-700"
+    >
+      Next
+    </button>
+  ) : (
+    <button
+      key="submit"
+      type="submit"
+      disabled={submitting}
+      className="bg-indigo-600 text-white px-4 py-2 rounded hover:bg-indigo-700 disabled:opacity-60"
+    >
+      {submitting ? "Creating..." : "Create event"}
+    </button>
+  )}
+</div>
       </form>
     </div>
   );
