@@ -1,12 +1,17 @@
 import { Router } from "express";
 import requireAuth from "../middleware/auth.js";
-import {
-  createEvent, listEvents, getEvent, updateEvent, deleteEvent,
-} from "../controllers/eventController.js";
-
 import upload from "../middleware/upload.js";
-import { uploadMedia } from "../controllers/eventController.js"; // or add to your existing import
-
+import {
+  createEvent,
+  listEvents,
+  getEvent,
+  updateEvent,
+  deleteEvent,
+  uploadMedia,
+  updateTickets,
+  updateForm,
+  updateStatus,
+} from "../controllers/eventController.js";
 
 const router = Router();
 router.use(requireAuth);
@@ -19,5 +24,8 @@ router.post(
   upload.fields([{ name: "banner", maxCount: 1 }, { name: "logo", maxCount: 1 }]),
   uploadMedia
 );
+router.put("/:id/tickets", updateTickets);
+router.put("/:id/form", updateForm);
+router.put("/:id/status", updateStatus);
 
 export default router;
