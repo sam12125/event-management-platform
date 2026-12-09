@@ -66,3 +66,19 @@ export async function deleteEvent(req, res) {
   if (!event) return res.status(404).json({ message: "Event not found" });
   res.json({ message: "Event deleted" });
 }
+
+export async function uploadMedia(req, res) {
+  const update = {};
+  if (req.files?.banner) update.banner = `/uploads/${req.files.banner[0].filename}`;
+  if (req.files?.logo) update.logo = `/uploads/${req.files.logo[0].filename}`;
+  if (!Object.keys(update).length)
+    return res.status(400).json({ message: "No image uploaded" });
+
+  const event = await Event.findOneAndUpdate(
+    { _id: req.params.id, orgId: req.org._id },
+    { $set: update },
+    { new: true }
+  );
+  if (!event) return res.status(404).json({ message: "Event not found" });
+  res.json(event);
+}
