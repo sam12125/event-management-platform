@@ -4,17 +4,27 @@ import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 
 export default function Signup() {
-  const { register, handleSubmit, formState: { errors } } = useForm();
+  const { register, handleSubmit, watch, formState: { errors } } = useForm();
   const { signup } = useAuth();
   const navigate = useNavigate();
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
+  const logoFile = watch("logo")?.[0];
+
   const onSubmit = async (data) => {
     setError("");
     setSubmitting(true);
     try {
-      await signup(data);
+      const fd = new FormData();
+      fd.append("name", data.name);
+      fd.append("email", data.email);
+      fd.append("phone", data.phone);
+      fd.append("password", data.password);
+      if (data.description) fd.append("description", data.description);
+      if (data.logo?.length) fd.append("logo", data.logo[0]);
+
+      await signup(fd);
       navigate("/dashboard");
     } catch (err) {
       setError(err.response?.data?.message || "Something went wrong");
@@ -54,6 +64,20 @@ export default function Signup() {
         </div>
         <div>
           <textarea placeholder="Description (optional)" rows={3} className={field} {...register("description")} />
+        </div>
+        <div>
+          <label className="block text-sm font-medium mb-1">Organization logo (optional, max 2 MB)</label>
+          <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" className={field}
+            {...register("logo", {
+              validate: (files) =>
+                !files?.length ||
+                (/^image\//.test(files[0].type) && files[0].size <= 2 * 1024 * 1024) ||
+                "Choose an image under 2 MB",
+            })} />
+          {err("logo")}
+          {logoFile && /^image\//.test(logoFile.type) && (
+            <img src={URL.createObjectURL(logoFile)} alt="Logo preview" className="mt-2 h-16 w-16 rounded object-cover border" />
+          )}
         </div>
 
         <button disabled={submitting} className="w-full bg-indigo-600 text-white py-2 rounded hover:bg-indigo-700 disabled:opacity-60">

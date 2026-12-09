@@ -8,6 +8,7 @@ const STATE_TEXT = {
   not_started: "Registration has not opened yet.",
   ended: "The registration period has ended.",
   full: "This event is full.",
+    cancelled: "This event has been cancelled.",
 };
 
 export default function PublicEvent() {
