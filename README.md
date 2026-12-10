@@ -77,10 +77,9 @@ Open **http://localhost:5173**. The frontend forwards `/api` calls to the backen
 
 ---
 
-## Test credentials
-
-Email - test01@gmail.com                                                                                                                                             
-Password - 11111111
+Test accounts
+Role	Email	Password
+Organization (demo)	test01@gmail.com	11111111
 
 ---
 
