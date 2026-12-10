@@ -1,8 +1,8 @@
-import fs from "fs";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import { z } from "zod";
 import Organization from "../models/Organization.js";
+import { saveImage } from "../utils/images.js";
 
 const signupSchema = z.object({
   name: z.string().min(2, "Name is too short"),
@@ -28,26 +28,21 @@ const sign = (id) =>
   jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn: "7d" });
 
 export async function signup(req, res) {
-  // remove the uploaded logo again if signup is rejected
-  const discard = () => req.file && fs.unlink(req.file.path, () => {});
-
   const parsed = signupSchema.safeParse(req.body);
-  if (!parsed.success) {
-    discard();
+  if (!parsed.success)
     return res.status(400).json({ message: parsed.error.issues[0].message });
-  }
 
   const { password, ...rest } = parsed.data;
-  if (await Organization.findOne({ email: rest.email.toLowerCase() })) {
-    discard();
+  if (await Organization.findOne({ email: rest.email.toLowerCase() }))
     return res.status(409).json({ message: "Email already registered" });
-  }
 
   const passwordHash = await bcrypt.hash(password, 10);
+  const logo = req.file ? await saveImage(req.file) : undefined; // only after validation passed
+
   const org = await Organization.create({
     ...rest,
     passwordHash,
-    ...(req.file ? { logo: `/uploads/${req.file.filename}` } : {}),
+    ...(logo ? { logo } : {}),
   });
 
   res.cookie("token", sign(org._id), cookieOptions);

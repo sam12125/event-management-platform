@@ -1,8 +1,8 @@
-import fs from "fs";
 import mongoose from "mongoose";
 import { z } from "zod";
 import Event from "../models/Event.js";
 import { EMAIL_RE } from "../utils/fieldRules.js";
+import { saveImage } from "../utils/images.js";
 
 const FONTS = ["Inter", "Poppins", "Roboto", "Montserrat", "Lora", "Playfair Display"];
 const HEX = /^#[0-9a-fA-F]{6}$/;
@@ -12,9 +12,13 @@ const url = z
   .string().trim().max(300)
   .refine((v) => v === "" || /^https?:\/\/\S+$/i.test(v), "Links must start with http:// or https://")
   .default("");
+// our own uploads only: local dev path or a Cloudinary URL
 const img = z
-  .string().trim().max(200)
-  .refine((v) => v === "" || /^\/uploads\/[\w.-]+$/.test(v), "Invalid image path")
+  .string().trim().max(300)
+  .refine(
+    (v) => v === "" || /^(\/uploads\/[\w.-]+|https:\/\/res\.cloudinary\.com\/[\w.\-/]+)$/.test(v),
+    "Invalid image path"
+  )
   .default("");
 const items = (shape) => z.array(z.object(shape)).max(50).default([]);
 
@@ -98,13 +102,13 @@ export async function updatePage(req, res) {
 
 // Image for a page section (speaker photo, sponsor logo, about image)
 export async function uploadPageImage(req, res) {
-  const discard = () => req.file && fs.unlink(req.file.path, () => {});
-
   if (!req.file) return res.status(400).json({ message: "No image uploaded" });
-  if (!mongoose.isValidObjectId(req.params.id) ||
-      !(await Event.exists({ _id: req.params.id, orgId: req.org._id }))) {
-    discard();
+
+  if (
+    !mongoose.isValidObjectId(req.params.id) ||
+    !(await Event.exists({ _id: req.params.id, orgId: req.org._id }))
+  )
     return res.status(404).json({ message: "Event not found" });
-  }
-  res.json({ url: `/uploads/${req.file.filename}` });
+
+  res.json({ url: await saveImage(req.file) });
 }

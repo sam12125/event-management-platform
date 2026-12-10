@@ -1,9 +1,8 @@
-import fs from "fs";
-import path from "path";
 import mongoose from "mongoose";
 import { z } from "zod";
 import Event from "../models/Event.js";
 import Registration from "../models/Registration.js";
+import { saveImage, deleteImage } from "../utils/images.js";
 
 const blank = (v) => (v === "" || v === null ? undefined : v);
 
@@ -57,6 +56,31 @@ export async function updateEvent(req, res) {
   res.json(event);
 }
 
+// Banner and logo upload. Ownership is checked BEFORE anything is stored.
+export async function uploadMedia(req, res) {
+  if (!validId(req.params.id)) return res.status(404).json({ message: "Event not found" });
+
+  const banner = req.files?.banner?.[0];
+  const logo = req.files?.logo?.[0];
+  if (!banner && !logo) return res.status(400).json({ message: "No image uploaded" });
+
+  const event = await Event.findOne({ _id: req.params.id, orgId: req.org._id });
+  if (!event) return res.status(404).json({ message: "Event not found" });
+
+  const oldBanner = event.banner;
+  const oldLogo = event.logo;
+
+  if (banner) event.banner = await saveImage(banner);
+  if (logo) event.logo = await saveImage(logo);
+  await event.save();
+
+  // remove the replaced files
+  if (banner) deleteImage(oldBanner);
+  if (logo) deleteImage(oldLogo);
+
+  res.json(event);
+}
+
 export async function cancelEvent(req, res) {
   if (!validId(req.params.id)) return res.status(404).json({ message: "Event not found" });
 
@@ -70,10 +94,16 @@ export async function cancelEvent(req, res) {
   res.json(event);
 }
 
-const removeFile = (p) => {
-  if (!p) return;
-  fs.unlink(path.join("uploads", path.basename(p)), () => {}); // basename blocks path tricks
-};
+// every image an event owns: banner, logo and the images inside page sections
+function allImages(event) {
+  const out = [event.banner, event.logo];
+  for (const s of event.sections || []) {
+    const c = s.content || {};
+    out.push(c.image);
+    for (const it of c.items || []) out.push(it.photo, it.logo);
+  }
+  return out.filter(Boolean);
+}
 
 export async function deleteEvent(req, res) {
   if (!validId(req.params.id)) return res.status(404).json({ message: "Event not found" });
@@ -82,8 +112,7 @@ export async function deleteEvent(req, res) {
   if (!event) return res.status(404).json({ message: "Event not found" });
 
   await Registration.deleteMany({ eventId: event._id }); // no orphaned registrations
-  removeFile(event.banner);
-  removeFile(event.logo);
+  await Promise.all(allImages(event).map(deleteImage)); // no orphaned images
 
   res.json({ message: "Event deleted" });
 }

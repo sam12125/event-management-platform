@@ -5,13 +5,13 @@ import {
   createEvent,
   listEvents,
   getEvent,
-  uploadMedia,
   updateTickets,
   updateForm,
   updateStatus,
 } from "../controllers/eventController.js";
 import {
   updateEvent,
+  uploadMedia,
   cancelEvent,
   deleteEvent,
 } from "../controllers/eventActionsController.js";

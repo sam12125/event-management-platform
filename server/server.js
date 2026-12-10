@@ -8,11 +8,12 @@ import eventRoutes from "./routes/events.js";
 import publicRoutes from "./routes/public.js";
 
 const app = express();
+app.set("trust proxy", 1); // Render sits behind a proxy
 
 app.use(cors({ origin: process.env.CLIENT_URL, credentials: true }));
 app.use(express.json());
 app.use(cookieParser());
-app.use("/uploads", express.static("uploads"));
+app.use("/uploads", express.static("uploads")); // local development images only
 
 app.get("/api/health", (req, res) => res.json({ ok: true }));
 app.use("/api/auth", authRoutes);
