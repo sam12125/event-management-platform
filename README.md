@@ -3,7 +3,7 @@
 It is a website where an organization can create an event, build a nice public page for it, and let people sign up for free. The organizer then sees who registered, searches through them, and downloads the list as a spreadsheet.
 
 **Live app:** https://event-management-platform-five-alpha.vercel.app/                                                      
-**Backend (API):** https://event-management-platform-1-6eqe.onrender.com/api/health
+**Backend (API):** https://event-management-platform-1-6eqe.onrender.com/api/health                                                
 **Code:** https://github.com/sam12125/event-management-platform
 **Demo video:** `Pending`
 
