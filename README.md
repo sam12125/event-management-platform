@@ -83,6 +83,18 @@ Password - 11111111
 
 ---
 
+## What is finished, and what is not
+Finished (all 9 core modules)
+Organization sign-up, login, logout, own dashboard, with logo upload
+Organization dashboard with stats, upcoming/past events, recent registrations
+Event creation with banner and logo
+Landing page builder: 7 sections, add/remove/hide/reorder, colours, fonts, preview
+Dynamic registration form builder: 9 field types, required/optional, custom options, validation
+Ticket categories, seats, event limit, registration dates, remaining seats, automatic stop
+Publish, unpublish, close, and a readable public link
+Participant registration, unique ID, confirmation page, confirmation email
+Event management: stats, participant list, search, filters, CSV export, edit, cancel, delete
+
 ## Project layout
 
 ```
