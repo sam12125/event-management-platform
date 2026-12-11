@@ -144,7 +144,3 @@ event-management/
 - **Backend on Render:** root directory `server`, build `npm install`, start `npm start`. All keys are added in Render's Environment settings.
 - **Frontend on Vercel:** root directory `client`. A `vercel.json` forwards `/api` calls to the backend, so the login cookie stays on one domain and works in every browser.
 - **Database:** MongoDB Atlas. The live app uses its own database (`eventplatform_prod`), separate from my development data.
-
----
-
-Built by **Saiyam Vaid**. Thank you for reviewing my work.
