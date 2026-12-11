@@ -5,7 +5,7 @@ It is a website where an organization can create an event, build a nice public p
 **Live app:** https://event-management-platform-five-alpha.vercel.app/                                                      
 **Backend (API):** https://event-management-platform-1-6eqe.onrender.com/api/health                                                
 **Code:** https://github.com/sam12125/event-management-platform                                                                                  
-**Demo video:** `Pending`
+**Demo video:** https://www.loom.com/share/1ccb9362c5de455394c7b467bbac40be
 
 > The free server goes to sleep when nobody uses it. The very first page load can take up to about 50 seconds. After that it is fast.
 
